@@ -14,7 +14,7 @@
 
 | Thư mục | Nội dung |
 |---|---|
-| `Bai_Tap_Ca_Nhan/` | Bài tập cá nhân của từng thành viên (`HocMay_BTCN_<MSSV>/`) |
+| `Bai_Tap_Ca_Nhan/` | Đủ Bài tập cá nhân của cả 3 thành viên:<br>• `HocMay_BTCN_2001240204/` *(Nguyễn Công Khoa)*<br>• `HocMay_BTCN_2001240423/` *(Nguyễn Minh Tâm)*<br>• `HocMay_BTCN_2033211322/` *(Tạ Nguyễn Nhật Tiến)* |
 | `HocMay_BTN_Nhom11_15DHTH07/` | **Bài tập nhóm (Đề tài N04 — Steel Plates Faults):** báo cáo PDF/Word, mã nguồn, slide, biên bản họp, phân công |
 | `HocMay_GD1_Nhom11_15DHTH07/` | **Đồ án Giai đoạn 1 (Đề tài HR-08 — ASE):** báo cáo kiểm chứng Table 1, nhật ký cài đặt, slide, mã nguồn hậu xử lý & Sim2sim, log & ảnh bằng chứng Colab T4 |
 | `HocMay_DoAn_Nhom11_15DHTH07/` | **Đồ án cuối khóa (Đề tài DA-04 — Chronic Kidney Disease):** báo cáo PDF/Word, thuật toán tự viết bằng NumPy, kiểm thử `tests/`, thực nghiệm 50 lượt CV + 8 baselines, Web App FastAPI 6 màn hình chạy 100% offline, slide bảo vệ |
