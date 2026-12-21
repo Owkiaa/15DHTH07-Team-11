@@ -1,0 +1,162 @@
+Importing module 'gym_38' (/content/isaacgym/python/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /content/isaacgym/python/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 1.8.1+cu102
+Device count 1
+/content/isaacgym/python/isaacgym/_bindings/src/gymtorch
+Using /root/.cache/torch_extensions as PyTorch extensions root...
+Emitting ninja build file /root/.cache/torch_extensions/gymtorch/build.ninja...
+Building extension module gymtorch...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Loading extension module gymtorch...
+2026-09-23 09:07:52,161 - INFO - logger - logger initialized
+Error: FBX library failed to load - importing FBX data will not succeed. Message: No module named 'fbx'
+FBX tools must be installed from https://help.autodesk.com/view/FBX/2020/ENU/?guid=FBX_Developer_Help_scripting_with_python_fbx_installing_python_fbx_html
+MOVING MOTION DATA TO GPU, USING CACHE: True
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Importing module 'rlgpu_38' (/content/isaacgym/python/isaacgym/_bindings/linux-x86_64/rlgpu_38.so)
+Setting seed: 6977
+Started to play
+Not connected to PVD
++++ Using GPU PhysX
+Physics Engine: PhysX
+Physics Device: cuda:0
+GPU Pipeline: enabled
+Cylinder is not natively supported, tesellated mesh will be used
+Loading 1/1 motion files: ase/data/motions/reallusion_sword_shield/RL_Avatar_Idle_Ready_Motion.npy
+Error for key= global_root_yaw_rotation
+Error for key= global_translation_xy
+Error for key= global_translation_xz
+Error for key= local_rotation_to_root
+Error for key= local_translation_to_root
+Error for key= root_translation_xy
+Total added 17
+Loaded 1 motions with a total length of 3.408s.
+/content/ase_env/lib/python3.8/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+RL device:  cuda:0
+num_envs: 16
+num_actions: 31
+num_obs: 258
+num_states: 0
+{'observation_space': Box(-inf, inf, (258,), float32), 'action_space': Box(-1.0, 1.0, (31,), float32), 'agents': 1, 'value_size': 1}
+build mlp: 258
+build mlp: 258
+sigma
+actor_mlp.0.weight
+actor_mlp.0.bias
+actor_mlp.2.weight
+actor_mlp.2.bias
+critic_mlp.0.weight
+critic_mlp.0.bias
+critic_mlp.2.weight
+critic_mlp.2.bias
+value.weight
+value.bias
+mu.weight
+mu.bias
+RunningMeanStd:  (258,)
+build amp style cat net: 253 64
+build amp mlp net: 317
+build mlp: 1400
+sigma
+actor_mlp._style_mlp.0.weight
+actor_mlp._style_mlp.0.bias
+actor_mlp._style_mlp.2.weight
+actor_mlp._style_mlp.2.bias
+actor_mlp._style_dense.weight
+actor_mlp._style_dense.bias
+actor_mlp._dense_layers.0.weight
+actor_mlp._dense_layers.0.bias
+actor_mlp._dense_layers.1.weight
+actor_mlp._dense_layers.1.bias
+actor_mlp._dense_layers.2.weight
+actor_mlp._dense_layers.2.bias
+critic_mlp._mlp.0.weight
+critic_mlp._mlp.0.bias
+critic_mlp._mlp.2.weight
+critic_mlp._mlp.2.bias
+critic_mlp._mlp.4.weight
+critic_mlp._mlp.4.bias
+value.weight
+value.bias
+mu.weight
+mu.bias
+_disc_mlp.0.weight
+_disc_mlp.0.bias
+_disc_mlp.2.weight
+_disc_mlp.2.bias
+_disc_mlp.4.weight
+_disc_mlp.4.bias
+_disc_logits.weight
+_disc_logits.bias
+_enc.weight
+_enc.bias
+RunningMeanStd:  (253,)
+RunningMeanStd:  (1400,)
+=> loading checkpoint 'ase/data/models/ase_llc_reallusion_sword_shield.pth'
+=> loading checkpoint 'ase/data/models/ase_llc_reallusion_sword_shield.pth'
+Loaded LLC checkpoint from ase/data/models/ase_llc_reallusion_sword_shield.pth
+=> loading checkpoint 'output/Humanoid_23-07-12-35/nn/Humanoid.pth'
+reward: 51.01305389404297 steps: 60.0
+reward: 50.47193908691406 steps: 60.0
+reward: 51.12055969238281 steps: 60.0
+reward: 50.57579803466797 steps: 60.0
+reward: 51.061927795410156 steps: 60.0
+reward: 49.71437454223633 steps: 60.0
+reward: 51.76487731933594 steps: 60.0
+reward: 50.672630310058594 steps: 60.0
+reward: 50.88995361328125 steps: 60.0
+reward: 50.31474304199219 steps: 60.0
+reward: 51.237281799316406 steps: 60.0
+reward: 51.46670150756836 steps: 60.0
+reward: 50.79103088378906 steps: 60.0
+reward: 51.679237365722656 steps: 60.0
+reward: 50.64149475097656 steps: 60.0
+reward: 50.59137725830078 steps: 60.0
+reward: 52.2550048828125 steps: 60.0
+reward: 35.179901123046875 steps: 46.0
+reward: 48.98373209635417 steps: 60.0
+reward: 44.5725212097168 steps: 60.0
+reward: 51.251277669270834 steps: 60.0
+reward: 53.70782470703125 steps: 60.0
+reward: 51.47738444010417 steps: 60.0
+reward: 49.91766357421875 steps: 60.0
+reward: 50.78105875651042 steps: 60.0
+reward: 56.469783782958984 steps: 60.0
+reward: 49.14041748046875 steps: 60.0
+reward: 47.72045135498047 steps: 60.0
+reward: 52.16683756510417 steps: 60.0
+reward: 53.7866325378418 steps: 60.0
+reward: 50.73491617838542 steps: 60.0
+reward: 48.552528381347656 steps: 60.0
+reward: 50.65459391276042 steps: 60.0
+reward: 52.18430709838867 steps: 60.0
+reward: 50.99521077473958 steps: 60.0
+reward: 54.24048614501953 steps: 60.0
+reward: 51.235616048177086 steps: 60.0
+reward: 53.284915924072266 steps: 60.0
+Traceback (most recent call last):
+  File "ase/run.py", line 210, in <module>
+    main()
+  File "ase/run.py", line 205, in main
+    runner.run(vargs)
+  File "/content/ase_env/lib/python3.8/site-packages/rl_games/torch_runner.py", line 144, in run
+    player.run()
+  File "/content/ASE/ase/learning/hrl_players.py", line 113, in run
+    obs_dict, r, done, info = self.env_step(self.env, obs_dict, action)
+  File "/content/ASE/ase/learning/hrl_players.py", line 179, in env_step
+    obs, curr_rewards, curr_dones, infos = env.step(llc_actions)
+  File "/content/ASE/ase/env/tasks/vec_task.py", line 122, in step
+    self.task.step(actions_tensor)
+  File "/content/ASE/ase/env/tasks/base_task.py", line 134, in step
+    self.post_physics_step()
+  File "/content/ASE/ase/env/tasks/humanoid_amp.py", line 54, in post_physics_step
+    self._compute_amp_observations()
+  File "/content/ASE/ase/env/tasks/humanoid_amp.py", line 260, in _compute_amp_observations
+    self._curr_amp_obs_buf[:] = build_amp_observations(self._rigid_body_pos[:, 0, :],
+KeyboardInterrupt
+^C

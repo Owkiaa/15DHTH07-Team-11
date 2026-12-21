@@ -1,0 +1,8 @@
+Dac_trung_1,Dac_trung_2,He_so_r,Tri_tuyet_doi_r
+Y_Minimum,Y_Maximum,1.0,1.0
+TypeOfSteel_A300,TypeOfSteel_A400,-1.0,1.0
+X_Minimum,X_Maximum,0.9883,0.9883
+Pixels_Areas,Sum_of_Luminosity,0.979,0.979
+Pixels_Areas,X_Perimeter,0.9666,0.9666
+X_Perimeter,Sum_of_Luminosity,0.913,0.913
+X_Perimeter,Y_Perimeter,0.9124,0.9124

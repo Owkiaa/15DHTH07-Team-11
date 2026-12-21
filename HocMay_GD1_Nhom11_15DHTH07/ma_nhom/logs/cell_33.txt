@@ -1,0 +1,68 @@
+Cloning into 'ASE'...
+remote: Enumerating objects: 242, done.[K
+remote: Counting objects: 100% (101/101), done.[K
+remote: Compressing objects: 100% (72/72), done.[K
+remote: Total 242 (delta 42), reused 29 (delta 29), pack-reused 141 (from 1)[K
+Receiving objects: 100% (242/242), 145.49 MiB | 23.55 MiB/s, done.
+Resolving deltas: 100% (43/43), done.
+Updating files: 100% (211/211), done.
+29:        self._llc_steps = config['llc_steps']
+68:        sum_rewards = 0
+69:        sum_steps = 0
+99:            steps = torch.zeros(batch_size, dtype=torch.float32)
+105:            for n in range(self.max_steps):
+115:                steps += 1
+133:                    cur_rewards = cr[done_indices].sum().item()
+134:                    cur_steps = steps[done_indices].sum().item()
+137:                    steps = steps * (1.0 - done.float())
+138:                    sum_rewards += cur_rewards
+139:                    sum_steps += cur_steps
+151:                            print('reward:', cur_rewards/done_count, 'steps:', cur_steps/done_count, 'w:', game_res)
+153:                            print('reward:', cur_rewards/done_count, 'steps:', cur_steps/done_count)
+161:        print(sum_rewards)
+163:            print('av reward:', sum_rewards / games_played * n_game_life, 'av steps:', sum_steps / games_played * n_game_life, 'winrate:', sum_game_res / games_played * n_game_life)
+165:            print('av reward:', sum_rewards / games_played * n_game_life, 'av steps:', sum_steps / games_played * n_game_life)
+174:        rewards = 0.0
+176:        disc_rewards = 0.0
+177:        for t in range(self._llc_steps):
+179:            obs, curr_rewards, curr_dones, infos = env.step(llc_actions)
+181:            rewards += curr_rewards
+185:            curr_disc_reward = self._calc_disc_reward(amp_obs)
+186:            curr_disc_reward = curr_disc_reward[0, 0].cpu().numpy()
+187:            disc_rewards += curr_disc_reward
+189:        rewards /= self._llc_steps
+193:        disc_rewards /= self._llc_steps
+194:        #print("disc_reward", disc_rewards)
+201:            rewards = rewards[0]
+203:            return obs, rewards.cpu(), dones.cpu(), infos
+206:                rewards = np.expand_dims(np.asarray(rewards), 0)
+208:            return torch.from_numpy(obs).to(self.device), torch.from_numpy(rewards), torch.from_numpy(dones), infos
+258:    def _calc_disc_reward(self, amp_obs):
+259:        disc_reward = self._llc_agent._calc_disc_rewards(amp_obs)
+260:        return disc_reward
+251:def compute_heading_reward(root_pos, prev_root_pos, root_rot, tar_dir, tar_speed, tar_face_dir, dt):
+252-    # type: (Tensor, Tensor, Tensor, Tensor, Tensor, Tensor, float) -> Tensor
+253-    vel_err_scale = 0.25
+254-    tangent_err_w = 0.1
+255-
+256-    dir_reward_w = 0.7
+257-    facing_reward_w = 0.3
+258-
+259-    delta_root_pos = root_pos - prev_root_pos
+260-    root_vel = delta_root_pos / dt
+261-    tar_dir_speed = torch.sum(tar_dir * root_vel[..., :2], dim=-1)
+262-
+263-    tar_dir_vel = tar_dir_speed.unsqueeze(-1) * tar_dir
+264-    tangent_vel = root_vel[..., :2] - tar_dir_vel
+265-
+266-    tangent_vel_err = torch.sum(torch.square(tangent_vel), dim=-1)
+267-
+268-    tar_vel_err = tar_speed - tar_dir_speed
+269-    dir_reward = torch.exp(-vel_err_scale * (tar_vel_err * tar_vel_err + 
+270-                        tangent_err_w * tangent_vel_err))
+271-
+272-    speed_mask = tar_dir_speed <= 0
+273-    dir_reward[speed_mask] = 0
+274-
+275-    heading_rot = torch_utils.calc_heading_quat(root_rot)
+276-    facing_dir = torch.zeros_like(root_pos)

@@ -1,0 +1,16 @@
+# Lệnh đã chạy (notebook ASE_HR08.ipynb, ô 24):
+!cd /content && git clone https://github.com/nv-tlabs/ASE.git
+!cd /content/ASE && git rev-parse --short HEAD
+!cat /content/ASE/LICENSE | head -30
+
+# Output nguyên văn:
+Cloning into 'ASE'...
+remote: Enumerating objects: 242, done.
+remote: Counting objects: 100% (101/101), done.
+remote: Compressing objects: 100% (72/72), done.
+remote: Total 242 (delta 42), reused 29 (delta 29), pack-reused 141 (from 1)
+Receiving objects: 100% (242/242), 145.49 MiB | 14.90 MiB/s, done.
+Resolving deltas: 100% (43/43), done.
+Updating files: 100% (211/211), done.
+6f9b4f1
+cat: /content/ASE/LICENSE: No such file or directory

@@ -1,0 +1,8 @@
+Lop_khuyet_tat,So_mau_thuc_te,F1_RF_Chuan,Recall_RF_Chuan,F1_RF_Balanced,Recall_RF_Balanced
+Other_Faults,673,0.713,0.7623,0.6667,0.5854
+Bumps,402,0.6542,0.6517,0.677,0.7612
+K_Scratch,391,0.9649,0.9488,0.9664,0.9565
+Z_Scratch,190,0.861,0.8316,0.8901,0.8947
+Pastry,158,0.5682,0.4747,0.6321,0.7722
+Stains,72,0.922,0.9028,0.9167,0.9167
+Dirtiness,55,0.8119,0.7455,0.8545,0.8545

@@ -1,0 +1,5 @@
+ARI_KMeans_7: 0.1611
+NMI_KMeans_7: 0.3018
+RF_Accuracy: 0.7651 ± 0.0054
+RF_Macro_F1: 0.7843 ± 0.0132
+RF_Micro_F1: 0.7651 ± 0.0054

@@ -1,0 +1,11 @@
+thi_nghiem,checkpoint,nhiem_vu,lan,seed,so_episode,reward_tb,do_lech_chuan,so_nga,return_chuan_hoa,ghi_chu
+HLC chinh chu,ase_hlc_heading_reallusion_sword_shield.pth,HumanoidHeading,1,9690,41,53.896,0.555,0,0.898,chuan hoa = reward/60
+HLC chinh chu,ase_hlc_heading_reallusion_sword_shield.pth,HumanoidHeading,2,241,41,53.787,0.538,0,0.896,
+HLC chinh chu,ase_hlc_heading_reallusion_sword_shield.pth,HumanoidHeading,3,4933,42,52.733,7.450,1,0.879,bo episode nga: 53.879 +- 0.598
+HLC chinh chu,ase_hlc_heading_reallusion_sword_shield.pth,HumanoidHeading,tong 3 lan,,124,53.47,0.64,1,0.891,SD giua 3 lan
+HLC tu huan luyen,Humanoid.pth,HumanoidHeading,1,6977,38,50.613,3.211,1,0.844,
+HLC tu huan luyen,Humanoid.pth,HumanoidHeading,2,892,57,50.071,4.051,2,0.835,
+HLC tu huan luyen,Humanoid.pth,HumanoidHeading,3,4673,41,50.179,3.506,1,0.836,
+HLC tu huan luyen,Humanoid.pth,HumanoidHeading,tong 3 lan,,136,50.29,0.29,4,0.838,SD giua 3 lan
+Sim2sim ma sat 0.8,Humanoid.pth,HumanoidHeading,1,6229,38,50.925,0.791,0,0.849,SD giua cac episode
+Sim2sim ma sat 1.2,Humanoid.pth,HumanoidHeading,1,1356,43,50.815,0.924,0,0.847,SD giua cac episode

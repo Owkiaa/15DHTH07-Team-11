@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DA-04: Chẩn đoán Bệnh Thận Mạn (CKD) — Nhóm 11 - 15DHTH07</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/chart.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <div class="brand-section">
+        <div class="brand-logo" aria-hidden="true">CKD</div>
+        <div class="brand-text">
+          <h1>DA-04: Phát Hiện Bệnh Thận Mạn (Chronic Kidney Disease)</h1>
+          <p>Nhóm 11 — Lớp 15DHTH07 — kNN Tự Viết + PCA (SVD) &amp; Điền Khuyết Z-Score (100% Offline)</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Điều hướng 6 màn hình">
+        <button class="nav-tab active" data-screen="1">1. Tổng quan Dữ liệu</button>
+        <button class="nav-tab" data-screen="2">2. Chẩn đoán Lâm sàng</button>
+        <button class="nav-tab" data-screen="3">3. Huấn luyện &amp; CV</button>
+        <button class="nav-tab" data-screen="4">4. Giảm chiều PCA</button>
+        <button class="nav-tab" data-screen="5">5. So sánh &amp; Xuất CSV</button>
+        <button class="nav-tab" data-screen="6">6. Đặc thù Ô khuyết</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="global-status-banner" class="global-banner" role="status" aria-live="polite">
+    <span id="global-status-text">Đang tải dữ liệu...</span>
+    <button id="global-status-close" class="btn btn-secondary" type="button" style="padding: 0.25rem 0.65rem; font-size: 0.78rem;">Đóng</button>
+  </div>
+
+  <main>
+    <!-- ================= MÀN HÌNH 1: TỔNG QUAN DỮ LIỆU & KIỂM KÊ ================= -->
+    <section id="screen-1" class="screen-section active">
+      <div class="section-header">
+        <span class="section-tag">Bước B1–B2 • Khám phá dữ liệu &amp; Quy trình</span>
+        <h2 class="section-title">Tổng quan Bộ Dữ liệu Bệnh Thận Mạn (UCI CKD — 400 × 24)</h2>
+        <p class="section-desc">
+          Kiểm kê dữ liệu gốc (không sửa thô), tỷ lệ phân bố lớp, thống kê mô tả đầy đủ 24 đặc trưng xét nghiệm (Min, Trung vị, Mean, Std, Max, Mode) và nạp mẫu bệnh nhân thực tế.
+        </p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 1.35rem;">
+        <div class="stat-box">
+          <div class="stat-label">Tổng số bệnh nhân</div>
+          <div class="stat-value" id="stat-rows">--</div>
+          <div class="stat-hint">Mẫu dữ liệu lâm sàng thô</div>
+        </div>
+        <div class="stat-box cyan">
+          <div class="stat-label">Số đặc trưng đầu vào</div>
+          <div class="stat-value" id="stat-cols">--</div>
+          <div class="stat-hint">11 biến số thực + 13 hạng mục</div>
+        </div>
+        <div class="stat-box rose">
+          <div class="stat-label">Tổng ô bị khuyết (?)</div>
+          <div class="stat-value" id="stat-missing">--</div>
+          <div class="stat-hint">Chiếm ~10,54% tổng số ô dữ liệu</div>
+        </div>
+        <div class="stat-box emerald">
+          <div class="stat-label">Số dòng trùng lặp</div>
+          <div class="stat-value" id="stat-dup">--</div>
+          <div class="stat-hint">Không có bản ghi nhân bản</div>
+        </div>
+      </div>
+
+      <!-- Sơ đồ quy trình Pipeline 5 bước -->
+      <div class="glass-card" style="margin-bottom: 1.35rem;">
+        <div class="card-title">Sơ đồ Quy trình Học máy Phi rò rỉ (Leak-Free Experimental Workflow)</div>
+        <div class="pipeline-flow">
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">Bước 1 • Kiểm kê</div>
+            <div class="pipeline-step-title">Nạp 400 × 24 thô</div>
+            <div class="pipeline-step-desc">Chuẩn hóa '\t?', ' yes', giữ nguyên 1.012 ô khuyết NaN.</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">Bước 2 • Chia trước</div>
+            <div class="pipeline-step-title">5-Fold × 10 Lặp (50 lượt)</div>
+            <div class="pipeline-step-desc">Stratified CV giữ nguyên tỉ lệ 62,5% CKD / 37,5% Not CKD.</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">Bước 3 • Điền khuyết</div>
+            <div class="pipeline-step-title">3 Nhánh + Z-Score KNN</div>
+            <div class="pipeline-step-desc">Fit chỉ trên tập Train: Drop / Median / KNN (chống lệch wc).</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">Bước 4 • Giảm chiều</div>
+            <div class="pipeline-step-title">StandardScaler + PCA</div>
+            <div class="pipeline-step-desc">SVD tự viết trên NumPy, quét k = 2..24 chiều &amp; đo góc chính.</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">Bước 5 • Đánh giá</div>
+            <div class="pipeline-step-title">kNN Tự viết &amp; 8 Baselines</div>
+            <div class="pipeline-step-desc">Kiểm định Wilcoxon ghép cặp (n=50) &amp; Hemo ablation.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.35rem;">
+        <div class="glass-card">
+          <div class="card-title">Phân bố hai lớp chẩn đoán (ckd vs notckd)</div>
+          <div class="chart-box">
+            <canvas id="chart-phan-bo-lop"></canvas>
+          </div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">Tần suất ô dữ liệu bị khuyết trên 24 xét nghiệm</div>
+          <div class="chart-box">
+            <canvas id="chart-thieu-du-lieu"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 1.35rem;">
+        <div class="card-title">Bảng Thống kê Mô tả Đầy đủ 24 Đặc trưng (11 Số thực &amp; 13 Hạng mục)</div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Đặc trưng</th>
+                <th>Phân loại</th>
+                <th>Số ô khuyết (%)</th>
+                <th>Min / Mode</th>
+                <th>Trung vị (Median)</th>
+                <th>Trung bình (Mean)</th>
+                <th>Độ lệch chuẩn (Std)</th>
+                <th>Max / Số nhóm</th>
+              </tr>
+            </thead>
+            <tbody id="table-thong-ke-24-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title">
+          <span>5 Hồ sơ Bệnh nhân Thực tế Tiêu biểu (Nhấn để chuyển sang Chẩn đoán)</span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID BN</th>
+                <th>Chẩn đoán thực</th>
+                <th>Ô khuyết</th>
+                <th>Tuổi (age)</th>
+                <th>Tỉ trọng (sg)</th>
+                <th>Albumin (al)</th>
+                <th>Hemo (g/dL)</th>
+                <th>SC (mg/dL)</th>
+                <th>HTN / DM</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="table-mau-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÀN HÌNH 2: CHẨN ĐOÁN LÂM SÀNG (24 TRƯỜNG + 4 MÔ HÌNH) ================= -->
+    <section id="screen-2" class="screen-section">
+      <div class="section-header">
+        <span class="section-tag">Suy luận Lâm sàng • Offline-First Inference</span>
+        <h2 class="section-title">Chẩn đoán Bệnh Thận Mạn trên Hồ sơ Mới (Đủ 24 Chỉ số)</h2>
+        <p class="section-desc">
+          Cho phép nhập đủ 24 chỉ số hoặc để trống ('?') bất kỳ xét nghiệm nào chưa có. Hệ thống tự động nội suy bằng bộ điền khuyết Z-score KNN (nội bộ không rò rỉ) và đối chiếu kết quả của cả 4 mô hình.
+        </p>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 1.35rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; flex: 1;">
+            <div class="form-group" style="min-width: 240px; margin-bottom: 0;">
+              <label class="form-label" for="m2-preset-select">Chọn nhanh bệnh nhân mẫu</label>
+              <select id="m2-preset-select" class="form-select"></select>
+            </div>
+            <div class="form-group" style="min-width: 270px; margin-bottom: 0;">
+              <label class="form-label" for="m2-model-select">Mô hình hiển thị chính</label>
+              <select id="m2-model-select" class="form-select">
+                <option value="knn_pca" selected>4. kNN tự viết + PCA (k=5, Đề xuất)</option>
+                <option value="knn_raw">2. kNN tự viết (24 chiều gốc)</option>
+                <option value="knn_sklearn">3. Sklearn KNNImputer + KNeighbors</option>
+                <option value="da_so">1. Đoán lớp đa số (Majority Baseline)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <button id="btn-load-preset" class="btn btn-secondary" type="button">Tải hồ sơ mẫu</button>
+            <button id="btn-clear-form" class="btn btn-secondary" type="button">Xóa trống ('?')</button>
+            <button id="btn-predict" class="btn btn-primary" type="button">Phân tích &amp; Chẩn đoán</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items: start;">
+        <!-- Cột trái: Đủ 24 trường nhập liệu -->
+        <div class="glass-card">
+          <div class="card-title">A. 11 Chỉ số Đo lường Số (Để trống = Khuyết '?')</div>
+          <div class="grid-form-24" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.25rem;">
+            <div class="form-group"><label class="form-label" for="inp-age">Tuổi — age (năm)</label><input id="inp-age" type="number" step="1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-bp">Huyết áp — bp (mmHg)</label><input id="inp-bp" type="number" step="1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-bgr">Đường huyết — bgr (mg/dL)</label><input id="inp-bgr" type="number" step="1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-bu">Ure máu — bu (mg/dL)</label><input id="inp-bu" type="number" step="0.1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-sc">Creatinine — sc (mg/dL)</label><input id="inp-sc" type="number" step="0.1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-sod">Natri — sod (mEq/L)</label><input id="inp-sod" type="number" step="0.5" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-pot">Kali — pot (mEq/L)</label><input id="inp-pot" type="number" step="0.1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-hemo">Hemoglobin — hemo (g/dL)</label><input id="inp-hemo" type="number" step="0.1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-pcv">Hồng cầu đặc — pcv (%)</label><input id="inp-pcv" type="number" step="1" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-wc">Bạch cầu — wc (tb/mm³)</label><input id="inp-wc" type="number" step="100" class="form-input" placeholder="?"></div>
+            <div class="form-group"><label class="form-label" for="inp-rc">Hồng cầu — rc (tr/mm³)</label><input id="inp-rc" type="number" step="0.1" class="form-input" placeholder="?"></div>
+          </div>
+
+          <div class="card-title">B. 13 Chỉ số Hạng mục &amp; Nước tiểu (Để trống = Khuyết '?')</div>
+          <div class="grid-form-24" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="form-group">
+              <label class="form-label" for="inp-sg">Tỉ trọng NT — sg</label>
+              <select id="inp-sg" class="form-select">
+                <option value="">? (Khuyết)</option>
+                <option value="1.005">1.005</option><option value="1.01">1.010</option>
+                <option value="1.015">1.015</option><option value="1.02">1.020</option>
+                <option value="1.025">1.025</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-al">Albumin NT — al (0–5)</label>
+              <select id="inp-al" class="form-select">
+                <option value="">? (Khuyết)</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-su">Đường NT — su (0–5)</label>
+              <select id="inp-su" class="form-select">
+                <option value="">? (Khuyết)</option>
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-rbc">Hồng cầu NT — rbc</label>
+              <select id="inp-rbc" class="form-select"><option value="">? (Khuyết)</option><option value="normal">normal</option><option value="abnormal">abnormal</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-pc">Tế bào mủ — pc</label>
+              <select id="inp-pc" class="form-select"><option value="">? (Khuyết)</option><option value="normal">normal</option><option value="abnormal">abnormal</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-pcc">Khối mủ — pcc</label>
+              <select id="inp-pcc" class="form-select"><option value="">? (Khuyết)</option><option value="notpresent">notpresent</option><option value="present">present</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-ba">Vi khuẩn — ba</label>
+              <select id="inp-ba" class="form-select"><option value="">? (Khuyết)</option><option value="notpresent">notpresent</option><option value="present">present</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-htn">Tăng huyết áp — htn</label>
+              <select id="inp-htn" class="form-select"><option value="">? (Khuyết)</option><option value="no">no</option><option value="yes">yes</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-dm">Đái tháo đường — dm</label>
+              <select id="inp-dm" class="form-select"><option value="">? (Khuyết)</option><option value="no">no</option><option value="yes">yes</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-cad">Mạch vành — cad</label>
+              <select id="inp-cad" class="form-select"><option value="">? (Khuyết)</option><option value="no">no</option><option value="yes">yes</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-appet">Ăn uống — appet</label>
+              <select id="inp-appet" class="form-select"><option value="">? (Khuyết)</option><option value="good">good</option><option value="poor">poor</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-pe">Phù chân — pe</label>
+              <select id="inp-pe" class="form-select"><option value="">? (Khuyết)</option><option value="no">no</option><option value="yes">yes</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-ane">Thiếu máu — ane</label>
+              <select id="inp-ane" class="form-select"><option value="">? (Khuyết)</option><option value="no">no</option><option value="yes">yes</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Kết quả & Đối chiếu 4 mô hình -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="glass-card">
+            <div class="card-title">
+              <span>Kết quả Chẩn đoán</span>
+              <span id="m2-result-badge" class="badge blue">Chờ phân tích</span>
+            </div>
+            <div id="m2-result-title" style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.4rem;">Chưa chạy chẩn đoán</div>
+            <div id="m2-result-model" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">Hãy nhập chỉ số hoặc chọn bệnh nhân mẫu bên trên.</div>
+
+            <div class="grid-3" style="gap: 0.75rem; margin-bottom: 1rem;">
+              <div class="stat-box rose" style="padding: 0.85rem;">
+                <div class="stat-label">Xác suất CKD</div>
+                <div class="stat-value" id="m2-prob-ckd" style="font-size: 1.35rem;">--%</div>
+              </div>
+              <div class="stat-box emerald" style="padding: 0.85rem;">
+                <div class="stat-label">Xác suất Not CKD</div>
+                <div class="stat-value" id="m2-prob-notckd" style="font-size: 1.35rem;">--%</div>
+              </div>
+              <div class="stat-box cyan" style="padding: 0.85rem;">
+                <div class="stat-label">Độ trễ / Đã điền</div>
+                <div class="stat-value" style="font-size: 1.15rem;"><span id="m2-latency">--</span> ms (<span id="m2-imputed-cnt">0</span>/24 ô)</div>
+              </div>
+            </div>
+
+            <div class="card-title" style="font-size: 0.95rem; margin-top: 0.5rem;">Cảnh báo Lâm sàng Tự động</div>
+            <ul id="m2-warnings-list" style="padding-left: 1.2rem; color: var(--text-secondary); font-size: 0.86rem; display: flex; flex-direction: column; gap: 0.35rem;">
+              <li>Chưa có dữ liệu phân tích.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title">Đối chiếu Song song 4 Mô hình (Cùng bộ hồ sơ)</div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mô hình</th>
+                    <th>Dự đoán</th>
+                    <th>Xác suất CKD (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="m2-compare-body">
+                  <tr><td colspan="3" style="color: var(--text-muted);">Chưa có dữ liệu đối chiếu.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÀN HÌNH 3: HUẤN LUYỆN LẠI & KIỂM THỬ CV ================= -->
+    <section id="screen-3" class="screen-section">
+      <div class="section-header">
+        <span class="section-tag">Bước B4 • Tái huấn luyện Cross-Validation phi rò rỉ</span>
+        <h2 class="section-title">Huấn luyện &amp; Đánh giá Theo Từng Lớp (Confusion Matrix &amp; P/R/F1)</h2>
+        <p class="section-desc">
+          Thử nghiệm thay đổi siêu tham số K, trọng số, phương pháp điền khuyết (KNN Z-score, Trung vị, Điền lặp hồi quy hoặc Bỏ dòng), số chiều PCA và dừng tiến trình bất kỳ lúc nào.
+        </p>
+      </div>
+
+      <div class="grid-2" style="align-items: start;">
+        <div class="glass-card">
+          <div class="card-title">Cấu hình Tham số Pipeline CV</div>
+          <div class="grid-2" style="gap: 0.9rem;">
+            <div class="form-group">
+              <label class="form-label" for="m3-k-knn">Số láng giềng kNN (1–25)</label>
+              <input id="m3-k-knn" type="number" min="1" max="25" value="5" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="m3-weights">Trọng số bầu chọn</label>
+              <select id="m3-weights" class="form-select">
+                <option value="uniform" selected>Đồng đều (uniform)</option>
+                <option value="distance">Khoảng cách nghịch đảo (distance)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="m3-impute">Nhánh xử lý khuyết</label>
+              <select id="m3-impute" class="form-select">
+                <option value="knn" selected>Điền KNN (Z-score, khuyên dùng)</option>
+                <option value="median">Điền Trung vị / Mốt</option>
+                <option value="iterative">Điền lặp Hồi quy tự viết (Mở rộng)</option>
+                <option value="drop">Bỏ dòng khuyết (158 mẫu)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="m3-k-pca">Số chiều PCA (k = 1–24)</label>
+              <input id="m3-k-pca" type="number" min="1" max="24" value="5" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="m3-test-size">Tỉ lệ tập kiểm thử mỗi Fold CV</label>
+            <select id="m3-test-size" class="form-select">
+              <option value="0.2" selected>20% (5-Fold Stratified CV)</option>
+              <option value="0.1">10% (10-Fold Stratified CV)</option>
+              <option value="0.25">25% (4-Fold Stratified CV)</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <button id="btn-train" class="btn btn-primary" type="button">Bắt đầu Huấn luyện CV</button>
+            <button id="btn-stop-train" class="btn btn-danger" type="button" disabled>Dừng Huấn luyện</button>
+          </div>
+
+          <div style="margin-bottom: 0.65rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.3rem;">
+              <span id="m3-progress-status" style="color: var(--text-secondary);">Sẵn sàng</span>
+              <span id="m3-progress-pct" style="color: var(--accent-cyan); font-weight: 700;">0%</span>
+            </div>
+            <div style="height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color);">
+              <div id="m3-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #22d3ee); transition: width 0.25s ease;"></div>
+            </div>
+          </div>
+
+          <div class="card-title" style="font-size: 0.92rem; margin-top: 0.9rem;">Nhật ký Tiến trình (Live Log)</div>
+          <pre id="m3-log-box" style="background: #060911; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; font-size: 0.78rem; color: #cbd5e1; max-height: 180px; overflow-y: auto; white-space: pre-wrap;">Nhấn "Bắt đầu Huấn luyện CV" để chạy quy trình đánh giá.</pre>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="glass-card">
+            <div class="card-title">Độ đo Tổng hợp Out-of-Fold</div>
+            <div class="grid-3" style="gap: 0.75rem;">
+              <div class="stat-box emerald"><div class="stat-label">Accuracy</div><div class="stat-value" id="m3-acc">--%</div></div>
+              <div class="stat-box"><div class="stat-label">F1-Score (CKD)</div><div class="stat-value" id="m3-f1">--%</div></div>
+              <div class="stat-box cyan"><div class="stat-label">ROC-AUC</div><div class="stat-value" id="m3-auc">--%</div></div>
+              <div class="stat-box"><div class="stat-label">Precision</div><div class="stat-value" id="m3-prec">--%</div></div>
+              <div class="stat-box amber"><div class="stat-label">Recall</div><div class="stat-value" id="m3-rec">--%</div></div>
+              <div class="stat-box"><div class="stat-label">Thời gian</div><div class="stat-value" id="m3-time">--s</div></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title">Ma trận Nhầm lẫn 2×2 &amp; Độ đo Từng lớp (P / R / F1)</div>
+            <div class="table-container" style="margin-bottom: 1rem;">
+              <table>
+                <thead>
+                  <tr><th>Thực tế \ Dự đoán</th><th>Dự đoán Not CKD (0)</th><th>Dự đoán CKD (1)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Thực tế Not CKD (0)</strong></td><td id="m3-cm-tn" style="color: var(--accent-emerald); font-weight: 700;">--</td><td id="m3-cm-fp" style="color: var(--accent-rose); font-weight: 700;">--</td></tr>
+                  <tr><td><strong>Thực tế CKD (1)</strong></td><td id="m3-cm-fn" style="color: var(--accent-amber); font-weight: 700;">--</td><td id="m3-cm-tp" style="color: var(--accent-emerald); font-weight: 700;">--</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr><th>Lớp chẩn đoán</th><th>Precision (%)</th><th>Recall (%)</th><th>F1-Score (%)</th><th>Support (mẫu)</th></tr>
+                </thead>
+                <tbody id="m3-per-class-body">
+                  <tr><td colspan="5" style="color: var(--text-muted);">Chưa có kết quả đánh giá từng lớp.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÀN HÌNH 4: KHÁM PHÁ PCA & BIẾN ĐỘNG KHÔNG GIAN CON ================= -->
+    <section id="screen-4" class="screen-section">
+      <div class="section-header">
+        <span class="section-tag">Bước B3–B4 • Tương tác Trục chính &amp; Phương sai</span>
+        <h2 class="section-title">Khám phá Giảm chiều PCA (k = 1..24) &amp; Phân tán Không gian Con</h2>
+        <p class="section-desc">
+          Điều chỉnh thanh trượt số chiều k để quan sát phương sai tích lũy, điểm gấp khúc khuỷu tay trên Scree Plot, sự phân tách lớp trên mặt phẳng PC1–PC2 và độ ổn định F1 trên đường cong CV 50 lượt.
+        </p>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 1.35rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between;">
+          <div style="flex: 1; min-width: 280px;">
+            <label class="form-label" for="m4-k-slider">Chọn số chiều không gian con PCA: <strong id="m4-k-label" style="color: var(--accent-cyan);">k = 5</strong></label>
+            <div class="slider-container">
+              <span>1</span>
+              <input id="m4-k-slider" type="range" min="1" max="24" value="5" class="slider">
+              <span>24</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
+            <span class="badge blue">PC1: <strong id="m4-pc1-var">--%</strong></span>
+            <span class="badge blue">PC2: <strong id="m4-pc2-var">--%</strong></span>
+            <span class="badge notckd">Tổng k thành phần: <strong id="m4-cum-var">--%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.35rem;">
+        <div class="glass-card">
+          <div class="card-title">Scree Plot (24 thành phần &amp; vạch đánh dấu k)</div>
+          <div class="chart-box"><canvas id="chart-scree"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">Đường cong Hiệu năng F1 theo k PCA (CV 50 lượt)</div>
+          <div class="chart-box"><canvas id="chart-pca-perf"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items: start;">
+        <div class="glass-card">
+          <div class="card-title">Biểu đồ Phân tán 2D Bệnh nhân (PC1 vs PC2)</div>
+          <div class="chart-box-tall"><canvas id="chart-pca-scatter"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">Hệ số tải (Loadings) theo Độ lớn |PC1| &amp; Bảng Góc chính</div>
+          <div class="table-container" style="max-height: 195px; margin-bottom: 1rem;">
+            <table>
+              <thead>
+                <tr><th>Đặc trưng</th><th>Trục PC1</th><th>Trục PC2</th><th>|PC1|</th></tr>
+              </thead>
+              <tbody id="table-loadings-body"></tbody>
+            </table>
+          </div>
+          <div class="table-container" style="max-height: 165px;">
+            <table>
+              <thead>
+                <tr><th>Số chiều k</th><th>Drop vs Median (°)</th><th>Drop vs KNN (°)</th><th>Median vs KNN (°)</th></tr>
+              </thead>
+              <tbody id="table-goc-chinh-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÀN HÌNH 5: SO SÁNH & XUẤT BÁO CÁO CSV ================= -->
+    <section id="screen-5" class="screen-section">
+      <div class="section-header">
+        <span class="section-tag">Bước B5 • Kiểm chứng Thực nghiệm 50 lượt CV &amp; Wilcoxon</span>
+        <h2 class="section-title">Tổng kết 8 Mô hình Đối chiếu &amp; Xuất Kết quả Khoa học</h2>
+        <p class="section-desc">
+          So sánh mô hình đề xuất (kNN tự viết + PCA k=5) với 7 baselines bắt buộc qua 5-Fold × 10 lần lặp (= 50 lượt), kèm dải sai lệch chuẩn (± std), kiểm định ghép cặp Wilcoxon và nút xuất CSV.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.35rem;">
+        <div class="glass-card">
+          <div class="card-title">Đường cong F1 theo k (3 Nhánh kèm Dải Sai số ± 1 Std)</div>
+          <div class="chart-box-tall"><canvas id="chart-3-nhanh"></canvas></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">So sánh 8 Mô hình Đối chiếu (F1 Mean ± Std trên 50 lượt)</div>
+          <div class="chart-box-tall"><canvas id="chart-baselines-bar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title">
+          <span>Bảng Tổng kết 8 Mô hình &amp; Kiểm định Wilcoxon (Nhấn tiêu đề cột để sắp xếp ↑↓)</span>
+          <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <select id="m5-csv-select" class="form-select" style="width: auto; min-width: 240px;"></select>
+            <button id="btn-download-csv" class="btn btn-primary" type="button">Tải CSV</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table id="table-baselines">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="mo_hinh">Mô hình ⇅</th>
+                <th class="sortable" data-sort="accuracy_mean">Accuracy (% ± std) ⇅</th>
+                <th class="sortable" data-sort="f1_mean">F1-Score (% ± std) ⇅</th>
+                <th class="sortable" data-sort="recall_mean">Recall (%) ⇅</th>
+                <th class="sortable" data-sort="precision_mean">Precision (%) ⇅</th>
+                <th class="sortable" data-sort="p_value_wilcoxon">Wilcoxon p-value ⇅</th>
+              </tr>
+            </thead>
+            <tbody id="table-baselines-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÀN HÌNH 6: ĐẶC THÙ ĐỀ TÀI DA-04 ================= -->
+    <section id="screen-6" class="screen-section">
+      <div class="section-header">
+        <span class="section-tag">Đặc thù DA-04 • Tác động của Ô khuyết (Missingness Dynamics)</span>
+        <h2 class="section-title">Bản đồ Ô khuyết 400 × 24, Hệ trục 3 Nhánh &amp; Mô phỏng Xóa thêm Ô</h2>
+        <p class="section-desc">
+          Khám phá cơ chế khuyết không ngẫu nhiên MNAR (96 bệnh nhân khuyết từ 5 ô trở lên) và mô phỏng trực tiếp sai số phục hồi Normalized RMSE cùng góc xoay trục chính PCA khi tăng tỷ lệ mất dữ liệu.
+        </p>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 1.35rem;">
+        <div class="card-title">
+          <span>Bản đồ Trực quan Ma trận Khuyết (400 bệnh nhân × 24 chỉ số — Nhấn vào bất kỳ bệnh nhân nào để xem chi tiết)</span>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-secondary); cursor: pointer;">
+            <input id="m6-filter-missing" type="checkbox"> Chỉ lọc 96 bệnh nhân khuyết nhiều (&ge; 5 ô)
+          </label>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="canvas-missing-map" style="cursor: crosshair;"></canvas>
+        </div>
+        <div id="m6-patient-detail" style="margin-top: 0.9rem; padding: 0.9rem 1rem; background: #0b1222; border: 1px solid var(--border-color); border-radius: 10px;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+              <strong id="m6-detail-title" style="color: var(--text-primary); font-size: 0.95rem;">Chi tiết Hồ sơ Bệnh nhân được chọn trên Bản đồ</strong>
+              <span id="m6-detail-badge" class="badge blue">Chưa chọn</span>
+              <span id="m6-detail-missing-count" style="font-size: 0.82rem; color: var(--text-secondary);"></span>
+            </div>
+            <button id="m6-btn-send-m2" type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Đưa sang Màn hình 2 chẩn đoán</button>
+          </div>
+          <div id="m6-detail-missing-cols" style="font-size: 0.82rem; color: #fda4af; margin-bottom: 0.6rem;">Nhấn trực tiếp vào bất kỳ cột bệnh nhân nào (ID #0..#399) trên bản đồ để xem toàn bộ 24 chỉ số và các ô khuyết.</div>
+          <div id="m6-detail-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 0.45rem; font-size: 0.78rem;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items: start;">
+        <div class="glass-card">
+          <div class="card-title">Thí nghiệm Tương tác: Xóa thêm Ô trên 158 Ca Hoàn chỉnh</div>
+          <div class="grid-2" style="gap: 0.85rem; margin-bottom: 1rem;">
+            <div>
+              <label class="form-label" for="m6-drop-slider">Tỉ lệ xóa ngẫu nhiên: <strong id="m6-drop-val" style="color: var(--accent-cyan);">10%</strong></label>
+              <div class="slider-container">
+                <span>0%</span>
+                <input id="m6-drop-slider" type="range" min="0" max="30" step="5" value="10" class="slider">
+                <span>30%</span>
+              </div>
+            </div>
+            <div>
+              <label class="form-label" for="m6-method-select">Phương pháp phục hồi</label>
+              <select id="m6-method-select" class="form-select">
+                <option value="knn" selected>Điền KNN (Z-score)</option>
+                <option value="median">Điền Trung vị / Mốt</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="gap: 0.85rem;">
+            <div class="stat-box rose"><div class="stat-label">Góc lệch PCA (k=5)</div><div class="stat-value" id="m6-sim-angle">--°</div></div>
+            <div class="stat-box amber"><div class="stat-label">Normalized RMSE (σ)</div><div class="stat-value" id="m6-sim-nrmse">--</div></div>
+            <div class="stat-box cyan"><div class="stat-label">Tỉ lệ sai hạng mục</div><div class="stat-value" id="m6-sim-cat">--%</div></div>
+            <div class="stat-box emerald"><div class="stat-label">Tổng số ô xóa thử</div><div class="stat-value" id="m6-sim-cells">--</div></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-title" style="flex-wrap: wrap; gap: 0.5rem;">
+            <span>Đối chiếu Không gian 2D PCA (k=2) của 3 Nhánh Tiền xử lý</span>
+            <select id="m6-pca-mode" class="form-select" style="width: auto; font-size: 0.8rem; padding: 0.3rem 0.55rem;" aria-label="Chế độ hiển thị 3 nhánh PCA">
+              <option value="overlay" selected>Chồng 3 đám mây (cùng mặt phẳng 2D)</option>
+              <option value="panels">Tách 3 khung song song</option>
+            </select>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 0.7rem; font-size: 0.82rem; color: var(--text-secondary);">
+            <label style="display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+              <input id="m6-show-drop" type="checkbox" checked> <span style="color: #38bdf8; font-weight: 700;">● Bỏ dòng (n=158)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+              <input id="m6-show-median" type="checkbox" checked> <span style="color: #fbbf24; font-weight: 700;">▲ Trung vị (n=400)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+              <input id="m6-show-knn" type="checkbox" checked> <span style="color: #f472b6; font-weight: 700;">■ KNN Z-score (n=400)</span>
+            </label>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvas-3-branches"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Học phần Học máy (010110103612) — Nhóm 11 Lớp 15DHTH07 (Nguyễn Công Khoa, Nguyễn Minh Tâm, Tạ Nguyễn Nhật Tiến) — Chạy hoàn toàn Ngoại tuyến trên Localhost.
+  </footer>
+
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/canvas.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

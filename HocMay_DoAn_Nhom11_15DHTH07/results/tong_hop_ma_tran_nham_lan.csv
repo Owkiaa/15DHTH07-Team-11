@@ -1,0 +1,9 @@
+﻿mo_hinh,tn_tong_50_lan,fp_tong_50_lan,fn_tong_50_lan,tp_tong_50_lan,tn_tb_10_repeats,fp_tb_10_repeats,fn_tb_10_repeats,tp_tb_10_repeats
+1. Đoán lớp đa số (ckd),0,1500,0,2500,0.0,150.0,0.0,250.0
+"2. kNN tự viết (Trung vị, 24 chiều gốc)",1500,0,124,2376,150.0,0.0,12.4,237.6
+3. Sklearn KNNImputer + KNeighbors (24 chiều),1500,0,150,2350,150.0,0.0,15.0,235.0
+"4. kNN tự viết (Điền KNN, 24 chiều gốc)",1500,0,162,2338,150.0,0.0,16.2,233.8
+"5. kNN tự viết + PCA (k=5, Điền KNN)",1500,0,81,2419,150.0,0.0,8.1,241.9
+6. Cây quyết định (Decision Tree Gini),1463,37,56,2444,146.3,3.7,5.6,244.4
+7. Mô hình BỎ Hemoglobin (23 đặc trưng),1498,2,188,2312,149.8,0.2,18.8,231.2
+8. Mô hình CHỈ DÙNG Hemoglobin (1 đặc trưng),1334,166,299,2201,133.4,16.6,29.9,220.1

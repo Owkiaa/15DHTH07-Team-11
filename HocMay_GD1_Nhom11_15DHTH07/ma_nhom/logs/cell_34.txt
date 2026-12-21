@@ -1,0 +1,10 @@
+    facing_dir = torch.zeros_like(root_pos)
+    facing_dir[..., 0] = 1.0
+    facing_dir = quat_rotate(heading_rot, facing_dir)
+    facing_err = torch.sum(tar_face_dir * facing_dir[..., 0:2], dim=-1)
+    facing_reward = torch.clamp_min(facing_err, 0.0)
+
+    reward = dir_reward_w * dir_reward + facing_reward_w * facing_reward
+
+    return reward
+/content/ASE/ase/data/cfg/train/rlg/hrl_humanoid.yaml:74:    llc_steps: 5
